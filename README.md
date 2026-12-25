@@ -92,6 +92,8 @@ All five models got the same long prompt, which said "no text in the image". Bin
 
 NEXA Fellowship, Team 2, Week 3. Prompt methods are based on Anthropic's prompting guide.
 
+**License:** [MIT](LICENSE) for my own files. The raw AI outputs in `outputs/` are shared as examples and may be subject to each tool's terms.
+
 ---
 
 # Aynı prompt, beş yapay zeka
@@ -178,3 +180,5 @@ Beş modele de aynı uzun prompt verildi ve "görselde yazı olmasın" dendi. Bi
 | [`outputs/`](outputs) | 79 çıktı |
 
 NEXA Fellowship, Ekip 2, Week 3. Prompt yöntemleri Anthropic'in prompt yazma rehberine dayanıyor.
+
+**Lisans:** Kendi dosyalarım için [MIT](LICENSE). `outputs/` içindeki ham yapay zeka çıktıları örnek olarak paylaşıldı, her aracın kendi koşullarına tabi olabilir.
