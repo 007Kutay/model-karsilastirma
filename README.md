@@ -1,63 +1,173 @@
-# Model Karşılaştırma
+# Same prompt, five AIs
 
-NEXA Fellowship, Ekip 2, Week 3. Alan: Siber güvenlik ve yapay zeka
-4 konu × 4 prompt × 5 model = 80 çıktı
+**[Türkçe için aşağı in ↓](#aynı-prompt-beş-yapay-zeka)**
 
-## Konular
+I gave the same jobs to five AI models, asked in four different ways, and compared what came back.
 
-1. **Kod:** Site adresini yazınca temel güvenlik eksiklerini gösteren web sayfası
-2. **Resim:** Yapay zekanın etkisiyle 2036'da dünya
-3. **Ürün:** KareKontrol adlı QR ve link güvenliği uygulamasının açılış yazıları
-4. **Proje:** Link ve Wi-Fi ağlarını kontrol edip uyaran program
+**4 topics × 4 prompts × 5 models = 80 outputs** (79 collected, one is missing)
 
-## Neden bu konular?
+This is what one identical prompt produced. Each model built its own website security checker, and all five gave the same insecure test site a 100% issue rate:
 
-Bu dört konuyu seçtim, çünkü seçtiğim alan olan siber güvenlikle ilgileri var. Sonuçları karşılaştırınca farkı burada daha rahat göreceğim sonucuna vardım.
+![Security checker pages built by ChatGPT, Gemini, Qwen, Mistral and DeepSeek from the same prompt](assets/pages-p2.jpg)
 
-## Modeller
+**Why these topics?** They relate to cyber security, the field I chose, and I thought the differences would be easier to see there.
 
-| Araç | Ekranda yazan model | Hesap | Konular |
+## 1. How you ask matters
+
+![Average score by prompt type: P0 2.4, P1 3.7, P2 3.7, P3 4.1 out of 5](assets/prompts-en.png)
+
+With my one-sentence prompt (P0), ChatGPT and Mistral did not write the link checker at all. They asked questions instead. With the next prompt (P1), both wrote a working program.
+
+## 2. Each job has its own winner
+
+![Average score by model and topic](assets/topics-en.png)
+
+The scores follow fixed criteria. My own picks, after trying the outputs, were not always the same:
+
+| Topic | Highest score | My pick | Why I picked it |
 | --- | --- | --- | --- |
-| ChatGPT | Hızlı | Plus | Hepsi |
-| Gemini | Helium | Plus | Hepsi |
-| Qwen | Qwen3.7-Plus, Qwen-Image 3.0 | Ücretsiz | Hepsi |
-| Mistral Vibe | Fast | Ücretsiz | Hepsi |
-| DeepSeek | Akıllı Arama açık | Ücretsiz | 1, 3, 4 |
-| Bing Image Creator | MAI-Image-2.6-Flash | Ücretsiz | 2 |
+| Website security checker | Gemini | **Gemini** | It gave a percentage without being asked and showed me what to fix |
+| The world in 2036 (image) | Gemini | **ChatGPT** | A wider scene, and the only one that added an animal for "living beings" |
+| App welcome text | ChatGPT | **DeepSeek** | Its "Open anyway" button leaves the decision to the user |
+| Link and Wi-Fi warning tool | Gemini | **ChatGPT** | It explained safe sites more clearly |
 
-DeepSeek görsel için kullanılmadı, onun yerine Bing kullanıldı. Böylece her konuda 5 farklı model var.
+## 3. Paying more did not buy a better score
 
-## Prompt yöntemleri
+![Average score and estimated cost for each model](assets/cost-en.png)
 
-- **P0:** Kendi cümlem
-- **P1:** Yapay zekadan doğrudan istenen prompt
-- **P2:** Yapay zekanın sorularına verdiğim cevaplarla yazılan prompt
-- **P3:** Rol, bağlam, kısıt ve kontrol listesi olan prompt
+## 4. A small test that says a lot
 
-## Nasıl yapıldı?
+I gave the five link checkers (P3) one fake address and one real government site.
 
-- P1, P2 ve P3 promptlarını Claude yazdı. 2036 konusunun P3'ünü başka bir yapay zekaya yazdırdım.
-- Promptları modellere çoğunlukla Claude, tarayıcım üzerinden gönderdi. 2036 P3'ü ben gönderdim.
-- Her prompt yeni sohbette denendi.
+| Model | Fake: `paypa1-giris.com` | Real: `turkiye.gov.tr` |
+| --- | --- | --- |
+| ChatGPT | ✅ warned | ✅ no warning |
+| Gemini | ✅ warned | ❌ false alarm |
+| Qwen | ✅ warned | ✅ no warning |
+| Mistral | ✅ warned | ✅ no warning |
+| DeepSeek | ✅ warned | ✅ no warning |
 
-## Sınırlar
+## 5. The world in 2036
 
-- 80 çıktının 79'u var. Mistral'in Konu 2 P2 görseli eksik, çünkü ücretsiz hesabın görsel hakkı bitti.
-- ChatGPT ve Gemini ücretli hesaptı, diğerleri ücretsizdi.
-- ChatGPT'de metinlerde kişiselleştirme kapalıydı. Gemini'de açıktı, bazı cevapları eski sohbetlerimden etkilenmiş olabilir.
-- ChatGPT'nin Konu 1 (P0-P3) ve Konu 4 (P1-P3) cevapları ilk deneme değil. İlkleri geçici sohbette kayboldu, 25 Aralık'ta aynı promptlarla yeniden alındı. Konu 2 P0 da ikinci denemedir.
-- Bing'de en boy oranı varsayılan 3:2 ayarında kaldı.
-- Qwen ve Mistral'in Konu 2 P0-P2 görselleri sayfadaki önizleme boyutundadır, asıl çözünürlükleri daha yüksek olabilir.
-- Konu 4 P2'deki Android uygulamaları derlenmedi.
-- `outputs/` içindeki kodlar yapay zeka çıktısıdır, hataları düzeltilmedi. Gerçek bir işte kullanma.
+All five models got the same long prompt, which said "no text in the image". Bing added text anyway.
 
-## Kaynaklar ve lisans
+![The world in 2036 as drawn by ChatGPT, Gemini, Qwen, Mistral and Bing](assets/images-p3.jpg)
 
-- Prompt yöntemleri için: Anthropic'in prompt yazma rehberi
-- Fiyat ve benchmark kaynakları `maliyet.md` ve `benchmark.md` içinde.
+## Good to know
+
+- **AI helped me.** Claude wrote most of the P1, P2 and P3 prompts, sent most of them through my browser, ran the tests and suggested the scores. The picks and the conclusion are mine.
+- **One output is missing:** Mistral's P2 image, because the free image quota ran out.
+- **Accounts were not equal:** ChatGPT and Gemini were on paid plans, the others were free.
+- **Do not use the code in `outputs/` as it is.** It is raw AI output, with its mistakes left in.
+
+<details>
+<summary>Models and more limits</summary>
+
+- Models as shown on screen: ChatGPT "Hızlı" (Fast), Gemini "Helium", Qwen3.7-Plus and Qwen-Image 3.0, Mistral Vibe "Fast", DeepSeek with smart search on, Bing MAI-Image-2.6-Flash. Bing replaced DeepSeek for images.
+- Seven ChatGPT code answers were collected again with the same prompts, because the first ones were lost in temporary chats. The topic 2 P0 image is also a second attempt.
+- The five Android apps from topic 4 P2 were read, not compiled.
+- Gemini had personalisation turned on, so older chats may have affected some answers.
+- Token counts are estimates, and the exact ChatGPT and Mistral models are not shown on screen.
+- The Wi-Fi part was tested with simulated Windows output.
+
+</details>
+
+## Files
+
+| File | What is inside (in Turkish) |
+| --- | --- |
+| [`SONUC.md`](SONUC.md) | My conclusion |
+| [`puanlama.md`](puanlama.md) | Every score, linked to its output |
+| [`maliyet.md`](maliyet.md) | Cost, limits and speed |
+| [`benchmark.md`](benchmark.md) | Public benchmarks compared with my results |
+| [`prompts/`](prompts) | The 16 prompts |
+| [`outputs/`](outputs) | The 79 outputs |
+
+NEXA Fellowship, Team 2, Week 3. Prompt methods are based on Anthropic's prompting guide.
+
+---
+
+# Aynı prompt, beş yapay zeka
+
+**[Go to English ↑](#same-prompt-five-ais)**
+
+Beş yapay zeka modeline aynı işleri verdim, dört farklı şekilde sordum ve çıkanları karşılaştırdım.
+
+**4 konu × 4 prompt × 5 model = 80 çıktı** (79'u var, biri eksik)
+
+En üstteki görselde tek bir promptun sonucu var. Her model kendi site güvenliği kontrol sayfasını yaptı ve beşi de aynı güvensiz deneme sitesine %100 açık oranı verdi.
+
+**Neden bu konular?** Bu dört konuyu seçtim, çünkü seçtiğim alan olan siber güvenlikle ilgileri var. Sonuçları karşılaştırınca farkı burada daha rahat göreceğim sonucuna vardım.
+
+## 1. Nasıl sorduğun önemli
+
+![Prompt türüne göre ortalama puan: P0 2,4, P1 3,7, P2 3,7, P3 4,1](assets/prompts-tr.png)
+
+Tek cümlelik promptumla (P0) ChatGPT ve Mistral link kontrol programını hiç yazmadı, bunun yerine soru sordu. Bir sonraki promptla (P1) ikisi de çalışan bir program yazdı.
+
+## 2. Her işin kazananı farklı
+
+![Model ve konuya göre ortalama puan](assets/topics-tr.png)
+
+Puanlar sabit ölçütlere göre verildi. Çıktıları deneyince yaptığım kendi seçimlerim her zaman aynı çıkmadı:
+
+| Konu | En yüksek puan | Benim seçimim | Neden seçtim? |
+| --- | --- | --- | --- |
+| Site güvenliği kontrolü | Gemini | **Gemini** | İstemediğim halde yüzde verdi, neyi düzeltmem gerektiğini gösterdi |
+| 2036'da dünya (resim) | Gemini | **ChatGPT** | Daha geniş bir sahne, "canlılar" için hayvan ekleyen tek model |
+| Uygulama açılış yazıları | ChatGPT | **DeepSeek** | "Yine de Aç" düğmesi kararı kullanıcıya bırakıyor |
+| Link ve Wi-Fi uyarı programı | Gemini | **ChatGPT** | Güvenilir siteyi daha net açıkladı |
+
+## 3. Pahalı olan daha yüksek puan almadı
+
+![Her modelin ortalama puanı ve tahmini maliyeti](assets/cost-tr.png)
+
+## 4. Çok şey anlatan küçük bir deneme
+
+Beş link kontrol programına (P3) bir sahte adres, bir de gerçek devlet sitesi verildi.
+
+| Model | Sahte: `paypa1-giris.com` | Gerçek: `turkiye.gov.tr` |
+| --- | --- | --- |
+| ChatGPT | ✅ uyardı | ✅ uyarmadı |
+| Gemini | ✅ uyardı | ❌ yanlış alarm |
+| Qwen | ✅ uyardı | ✅ uyarmadı |
+| Mistral | ✅ uyardı | ✅ uyarmadı |
+| DeepSeek | ✅ uyardı | ✅ uyarmadı |
+
+## 5. 2036'da dünya
+
+Beş modele de aynı uzun prompt verildi ve "görselde yazı olmasın" dendi. Bing yine de yazı ekledi.
+
+![ChatGPT, Gemini, Qwen, Mistral ve Bing'in çizdiği 2036](assets/images-p3.jpg)
+
+## Bilmen gerekenler
+
+- **Yapay zekadan yardım aldım.** P1, P2 ve P3 promptlarının çoğunu Claude yazdı, çoğunu tarayıcım üzerinden gönderdi, testleri yaptı ve puanları önerdi. Seçimler ve sonuç yazısı bana ait.
+- **Bir çıktı eksik:** Mistral'in P2 görseli, çünkü ücretsiz görsel hakkı bitti.
+- **Hesaplar eşit değildi:** ChatGPT ve Gemini ücretli plandaydı, diğerleri ücretsizdi.
+- **`outputs/` içindeki kodları olduğu gibi kullanma.** Bunlar ham yapay zeka çıktısı, hataları düzeltilmedi.
+
+<details>
+<summary>Modeller ve diğer sınırlar</summary>
+
+- Ekranda yazan modeller: ChatGPT "Hızlı", Gemini "Helium", Qwen3.7-Plus ve Qwen-Image 3.0, Mistral Vibe "Fast", Akıllı Arama açık DeepSeek, Bing MAI-Image-2.6-Flash. Görselde DeepSeek yerine Bing kullanıldı.
+- ChatGPT'nin yedi kod cevabı aynı promptlarla yeniden alındı, çünkü ilkleri geçici sohbette kayboldu. Konu 2 P0 görseli de ikinci denemedir.
+- Konu 4 P2'deki beş Android uygulaması derlenmedi, yalnızca kodları okundu.
+- Gemini'de kişiselleştirme açıktı, bazı cevaplar eski sohbetlerden etkilenmiş olabilir.
+- Token sayıları tahmindir. ChatGPT ve Mistral ekranda tam model adını göstermiyor.
+- Wi-Fi kısmı, benzetimle hazırlanmış Windows çıktısıyla test edildi.
+
+</details>
 
 ## Dosyalar
 
-- `prompts/`: 16 prompt
-- `outputs/`: 79 çıktı (konu ve modele göre)
-- [`puanlama.md`](puanlama.md), [`maliyet.md`](maliyet.md), [`benchmark.md`](benchmark.md), [`SONUC.md`](SONUC.md)
+| Dosya | İçinde ne var? |
+| --- | --- |
+| [`SONUC.md`](SONUC.md) | Sonuç yazım |
+| [`puanlama.md`](puanlama.md) | Bütün puanlar, her biri çıktısına bağlı |
+| [`maliyet.md`](maliyet.md) | Maliyet, limit ve süre |
+| [`benchmark.md`](benchmark.md) | Hazır benchmark'larla karşılaştırma |
+| [`prompts/`](prompts) | 16 prompt |
+| [`outputs/`](outputs) | 79 çıktı |
+
+NEXA Fellowship, Ekip 2, Week 3. Prompt yöntemleri Anthropic'in prompt yazma rehberine dayanıyor.
