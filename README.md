@@ -6,11 +6,49 @@ I gave the same jobs to five AI models, asked in four different ways, and compar
 
 **4 topics × 4 prompts × 5 models = 80 outputs** (79 collected, one is missing)
 
-This is what one identical prompt produced. Each model built its own website security checker, and all five gave the same insecure test site a 100% issue rate:
+![Animation: one prompt is typed, then five different security checker pages appear with their scores](assets/one-prompt.gif)
+
+Each model built its own website security checker, and all five gave the same insecure test site a 100% issue rate. The real prompt (P2) was longer and in Turkish.
+
+<details>
+<summary>See the five pages up close</summary>
 
 ![Security checker pages built by ChatGPT, Gemini, Qwen, Mistral and DeepSeek from the same prompt](assets/pages-p2.jpg)
 
+</details>
+
 **Why these topics?** They relate to cyber security, the field I chose, and I thought the differences would be easier to see there.
+
+## Can you beat the quiz?
+
+![Four pictures of 2036, labelled A to D](assets/guess.jpg)
+
+**Which AI drew which picture?** All four got the same prompt. Your options: ChatGPT, Gemini, Mistral, Qwen.
+
+<details>
+<summary>Show the answer</summary>
+
+**A** Mistral · **B** ChatGPT · **C** Qwen · **D** Gemini
+
+</details>
+
+**One of the five security checkers was itself insecure. Which one?**
+
+<details>
+<summary>Show the answer</summary>
+
+**Qwen (P2).** It ran in debug mode and was open to the whole network. A tool that looks for security holes had one of its own. [See its code](outputs/konu1/qwen-p2.md)
+
+</details>
+
+**One model showed sample results that its own program could not produce. Which one?**
+
+<details>
+<summary>Show the answer</summary>
+
+**Mistral (link and Wi-Fi tool, P3).** Its answer shows three Wi-Fi networks, but in a test with simulated Windows output listing three networks, the program found none. [See its answer](outputs/konu4/mistral-p3.md)
+
+</details>
 
 ## 1. How you ask matters
 
@@ -95,9 +133,40 @@ Beş yapay zeka modeline aynı işleri verdim, dört farklı şekilde sordum ve 
 
 **4 konu × 4 prompt × 5 model = 80 çıktı** (79'u var, biri eksik)
 
-En üstteki görselde tek bir promptun sonucu var. Her model kendi site güvenliği kontrol sayfasını yaptı ve beşi de aynı güvensiz deneme sitesine %100 açık oranı verdi.
+En üstteki hareketli görselde tek bir promptun sonucu var. Her model kendi site güvenliği kontrol sayfasını yaptı ve beşi de aynı güvensiz deneme sitesine %100 açık oranı verdi. Asıl prompt (P2) daha uzundu ve Türkçeydi.
 
 **Neden bu konular?** Bu dört konuyu seçtim, çünkü seçtiğim alan olan siber güvenlikle ilgileri var. Sonuçları karşılaştırınca farkı burada daha rahat göreceğim sonucuna vardım.
+
+## Bakalım bilebilecek misin?
+
+![A, B, C ve D harfleriyle dört 2036 resmi](assets/guess.jpg)
+
+**Hangi resmi hangi yapay zeka çizdi?** Dördü de aynı promptu aldı. Seçeneklerin: ChatGPT, Gemini, Mistral, Qwen.
+
+<details>
+<summary>Cevabı göster</summary>
+
+**A** Mistral · **B** ChatGPT · **C** Qwen · **D** Gemini
+
+</details>
+
+**Beş güvenlik aracından birinin kendisi güvensizdi. Hangisi?**
+
+<details>
+<summary>Cevabı göster</summary>
+
+**Qwen (P2).** Hata ayıklama modunda ve bütün ağa açık çalışıyordu. Yani güvenlik açığı arayan aracın kendi açığı vardı. [Koduna bak](outputs/konu1/qwen-p2.md)
+
+</details>
+
+**Bir model, kendi programının veremeyeceği örnek sonuçlar gösterdi. Hangisi?**
+
+<details>
+<summary>Cevabı göster</summary>
+
+**Mistral (link ve Wi-Fi programı, P3).** Cevabında üç Wi-Fi ağı listelenmiş görünüyor, ama üç ağ içeren benzetim Windows çıktısıyla yapılan testte program hiçbirini bulamadı. [Cevabına bak](outputs/konu4/mistral-p3.md)
+
+</details>
 
 ## 1. Nasıl sorduğun önemli
 
