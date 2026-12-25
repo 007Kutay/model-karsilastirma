@@ -38,7 +38,7 @@ ChatGPT ve Gemini hangi görsel sürümünü kullandığını ekranda yazmıyor.
 
 Resim konusunda (4 promptun ortalaması, 5 üzerinden):
 
-| Araç | Benim ortalamam | Benim sıram | Artificial Analysis'te bu beş araç arasındaki sırası |
+| Araç | Ölçüt ortalaması | Ölçüt sırası | Artificial Analysis'te bu beş araç arasındaki sırası |
 | --- | --- | --- | --- |
 | Gemini | 4,5 | 1 | 2 |
 | ChatGPT | 4,12 | 2 | 1 |
@@ -50,4 +50,4 @@ Resim konusunda (4 promptun ortalaması, 5 üzerinden):
 
 **Neden uyuşuyor ya da uyuşmuyor?**
 
-(kendi cümlelerimle yazacağım)
+Ölçüt puanlarında Gemini az farkla önde, ama kişisel olarak en çok ChatGPT'yi beğendim. Yani kendi seçimim benchmark'ın birincisiyle uyuşuyor. ChatGPT'nin resmi daha geniş bir yelpazedendi ve "canlılar" denildiğinde ekstradan hayvan getiren tek model oldu.

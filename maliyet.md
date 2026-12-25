@@ -89,4 +89,4 @@ Kronometreyle ölçülmedi, sayfadaki bekleme sürelerinden tahmin edildi.
 
 ## Yorumum
 
-(kendi cümlelerimle: pahalı olan gerçekten daha mı iyiydi? "ucuz ama kötü" olan var mıydı?)
+Gemini'nin çıktılarını değerlendiririm. Çıktıları daha kaliteli olduğu için tercihim yüksek olur. Şu an öğrenci planından yararlanıyor olmam, sonrasında ücret ödemem gerektiğinde de Gemini'yi tercih etme ihtimalimi yükseltiyor.

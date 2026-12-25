@@ -60,4 +60,4 @@ DeepSeek görsel için kullanılmadı, onun yerine Bing kullanıldı. Böylece h
 
 - `prompts/`: 16 prompt
 - `outputs/`: 79 çıktı (konu ve modele göre)
-- [`puanlama.md`](puanlama.md), [`maliyet.md`](maliyet.md), [`benchmark.md`](benchmark.md), `SONUC.md`
+- [`puanlama.md`](puanlama.md), [`maliyet.md`](maliyet.md), [`benchmark.md`](benchmark.md), [`SONUC.md`](SONUC.md)
