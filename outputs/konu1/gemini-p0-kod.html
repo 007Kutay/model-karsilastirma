@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Sitesi Güvenlik Kontrol ve Öz-Denetim Paneli</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            500: '#334e68',
+                            700: '#102a43',
+                            800: '#0b1d33',
+                            900: '#061326',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Nokta dokulu yumuşak arka plan deseni */
+        body {
+            background-color: #f4f7fb;
+            background-image: 
+                radial-gradient(rgba(16, 42, 67, 0.10) 1.25px, transparent 1.25px),
+                radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.07), transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.05), transparent 50%);
+            background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+            background-attachment: fixed;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* iOS tarzı buzlu cam (Glassmorphism) kartlar */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 
+                0 10px 30px -10px rgba(15, 23, 42, 0.07),
+                0 1px 3px rgba(15, 23, 42, 0.04),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .glass-subtle {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        /* Akıcı dairesel ilerleme animasyonu */
+        .score-ring-progress {
+            transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+        }
+
+        /* Özel onay kutusu */
+        .ios-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 7px;
+            border: 2px solid #cbd5e1;
+            background-color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .ios-checkbox:checked {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+            background-size: 13px;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .ios-checkbox:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-5xl mx-auto space-y-6">
+
+        <!-- Üst Başlık -->
+        <header class="text-center space-y-3 pt-2 pb-2">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-subtle text-xs font-semibold text-navy-700 tracking-wide">
+                <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i>
+                Savunma Odaklı Öz-Denetim Aracı
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy-900">
+                Web Sitesi Güvenlik Kontrol Paneli
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                Sitenizin URL yapısını tarayıcınızda anında analiz edin ve modern güvenlik başlıkları için interaktif öz-denetim listenizle hazırlık seviyenizi ölçün.
+            </p>
+        </header>
+
+        <!-- 1. Üst Bölüm: URL Analiz Girişi -->
+        <section class="glass-card rounded-3xl p-5 sm:p-7">
+            <form id="analyzeForm" class="space-y-4">
+                <label for="urlInput" class="block text-sm font-semibold text-navy-800">
+                    Analiz Edilecek Web Sitesi Adresi (URL)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="globe" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="urlInput" 
+                            placeholder="https://ornek-siteniz.com" 
+                            class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/85 border border-slate-200/90 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition text-sm sm:text-base shadow-sm"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                    </div>
+                    <button 
+                        type="submit" 
+                        class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-md shadow-navy-900/15 transition cursor-pointer"
+                    >
+                        <i data-lucide="search-check" class="w-5 h-5"></i>
+                        <span>Analiz Et</span>
+                    </button>
+                </div>
+
+                <!-- Örnek Hızlı Test Bağlantıları -->
+                <div class="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-500">
+                    <span class="font-medium">Hızlı deneme:</span>
+                    <button type="button" onclick="fillAndAnalyze('https://guvenli-ornek.com')" class="px-2.5 py-1 rounded-lg bg-white/70 hover:bg-white border border-slate-200/80 text-slate-600 transition">
+                        Güvenli Örnek
+                    </button>
+                    <button type="button" onclick="fillAndAnalyze('http://192.168.1.10:8080/login?redirect=http://dis.site&token=abc123')" class="px-2.5 py-1 rounded-lg bg-white/70 hover:bg-white border border-slate-200/80 text-slate-600 transition">
+                        Riskli URL Örneği
+                    </button>
+                    <button type="button" onclick="fillAndAnalyze('https://xn--rnek-5qa.alt.sub.domain.com/sayfa')" class="px-2.5 py-1 rounded-lg bg-white/70 hover:bg-white border border-slate-200/80 text-slate-600 transition">
+                        Punycode & Alt Alan Adı
+                    </button>
+                </div>
+
+                <div id="urlError" class="hidden text-xs font-medium text-red-600 bg-red-50/90 border border-red-200 rounded-xl px-4 py-2.5 flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                    <span id="urlErrorText">Lütfen geçerli bir web adresi girin.</span>
+                </div>
+            </form>
+
+            <!-- URL Yapısal Kontrol Sonuçları -->
+            <div id="urlResultsContainer" class="mt-6 pt-6 border-t border-slate-200/70 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                        <i data-lucide="scan-line" class="w-5 h-5 text-blue-600"></i>
+                        URL Yapısal Analiz Sonuçları
+                    </h2>
+                    <span id="analyzedUrlDisplay" class="text-xs font-mono bg-slate-100/90 border border-slate-200 px-3 py-1 rounded-lg text-slate-600 truncate max-w-full sm:max-w-sm"></span>
+                </div>
+                <div id="urlChecksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <!-- JS ile doldurulur -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Güvenlik Skoru Özeti -->
+        <section class="glass-card rounded-3xl p-5 sm:p-7">
+            <div class="flex flex-col md:flex-row items-center gap-6 md:gap-8">
+                <!-- Dairesel Skor Göstergesi -->
+                <div class="relative w-36 h-36 flex-shrink-0 flex items-center justify-center">
+                    <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(148, 163, 184, 0.25)" stroke-width="11" />
+                        <circle 
+                            id="scoreRing" 
+                            class="score-ring-progress"
+                            cx="60" cy="60" r="50" 
+                            fill="none" 
+                            stroke="#2563eb" 
+                            stroke-width="11" 
+                            stroke-linecap="round"
+                            stroke-dasharray="314.159"
+                            stroke-dashoffset="314.159"
+                        />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span id="totalScoreValue" class="text-3xl font-extrabold text-navy-900 leading-none">0</span>
+                        <span class="text-[11px] font-semibold text-slate-500 mt-1">/ 100 PUAN</span>
+                    </div>
+                </div>
+
+                <!-- Skor Detayları -->
+                <div class="flex-1 w-full space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-lg font-bold text-navy-900">Canlı Güvenlik Skoru Özeti</h2>
+                            <p id="scoreStatusText" class="text-sm text-slate-600">
+                                Skorunuzu görmek için bir URL analiz edin veya aşağıdaki öz-denetim maddelerini işaretleyin.
+                            </p>
+                        </div>
+                        <span id="scoreBadge" class="inline-flex items-center self-start sm:self-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                            Değerlendirme Bekleniyor
+                        </span>
+                    </div>
+
+                    <!-- Alt Skor Çubukları -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-600">URL Yapısal Analizi (40 Puan)</span>
+                                <span id="urlScoreLabel" class="text-navy-800">0 / 40</span>
+                            </div>
+                            <div class="h-2.5 w-full bg-slate-200/70 rounded-full overflow-hidden">
+                                <div id="urlScoreBar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-600">Öz-Denetim Kontrol Listesi (60 Puan)</span>
+                                <span id="checklistScoreLabel" class="text-navy-800">0 / 60</span>
+                            </div>
+                            <div class="h-2.5 w-full bg-slate-200/70 rounded-full overflow-hidden">
+                                <div id="checklistScoreBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. İnteraktif Savunma ve HTTP Başlık Kontrol Listesi -->
+        <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-bold text-navy-900">İnteraktif Öz-Denetim Kontrol Listesi</h2>
+                    <p class="text-sm text-slate-600 mt-0.5">Kendi sunucunuzda doğruladığınız güvenlik önlemlerini işaretleyin.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleAllChecklist(true)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white border border-slate-200 text-slate-700 transition">
+                        Tümünü İşaretle
+                    </button>
+                    <button type="button" onclick="toggleAllChecklist(false)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/80 hover:bg-white border border-slate-200 text-slate-700 transition">
+                        Sıfırla
+                    </button>
+                </div>
+            </div>
+
+            <!-- CORS Bilgilendirme Kutusu -->
+            <div class="rounded-2xl bg-blue-50/75 border border-blue-200/80 p-4 flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-blue-100/80 text-blue-700 flex-shrink-0">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs sm:text-sm text-blue-900/90 leading-relaxed">
+                    <strong class="font-semibold">Tarayıcı Güvenliği (CORS) Hakkında Kısa Not:</strong> Modern tarayıcıların uyguladığı Same-Origin Policy ve CORS kuralları gereği, bu sayfa dış sunucuların HTTP yanıt başlıklarını doğrudan okuyamaz. Aşağıdaki maddeler, kendi sitenizin sunucu yapılandırmasını güvenle gözden geçirmeniz ve eksikleri hızlıca kapatmanız için hazırlanmıştır.
+                </div>
+            </div>
+
+            <!-- Kategorize Kontrol Listesi -->
+            <div id="checklistCategories" class="space-y-6">
+                <!-- JS ile doldurulur -->
+            </div>
+        </section>
+
+        <!-- Alt Bilgi -->
+        <footer class="text-center pb-6 pt-2 text-xs text-slate-500 space-y-1">
+            <p class="font-medium text-slate-600">
+                Bu araç tamamen yasal ve savunma amaçlı bir öz-denetim panelidir; hiçbir saldırı, exploit veya kötü amaçlı tarama kodu içermez.
+            </p>
+            <p>Tüm analizler %100 tarayıcınız içinde yerel olarak gerçekleştirilir.</p>
+        </footer>
+
+    </div>
+
+    <!-- Bildirim (Toast) Kutusu -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-card px-4 py-3 rounded-2xl flex items-center gap-2.5 text-sm font-medium text-navy-900 shadow-lg border border-slate-200">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+            <span id="toastMessage">Yapılandırma panoya kopyalandı.</span>
+        </div>
+    </div>
+
+    <script>
+        // --- Veri Yapısı: Öz-Denetim Kontrol Listesi ---
+        const checklistData = [
+            {
+                id: 'headers',
+                title: 'HTTP Güvenlik Başlıkları',
+                icon: 'file-code-2',
+                description: 'Tarayıcı tabanlı saldırılara karşı sunucunuzun yanıt başlıklarını sertleştirin.',
+                items: [
+                    {
+                        id: 'hsts',
+                        title: 'HSTS (HTTP Strict Transport Security)',
+                        desc: 'Tarayıcılara siteye her zaman HTTPS üzerinden bağlanmasını zorunlu kılar.',
+                        fixTitle: 'Nginx Örneği',
+                        fixCode: 'add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;'
+                    },
+                    {
+                        id: 'csp',
+                        title: 'Content-Security-Policy (CSP)',
+                        desc: 'XSS ve yetkisiz betik çalıştırmaya karşı izin verilen kaynakları sınırlar.',
+                        fixTitle: 'Önerilen Başlık',
+                        fixCode: "add_header Content-Security-Policy \"default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'self';\" always;"
+                    },
+                    {
+                        id: 'xframe',
+                        title: 'X-Frame-Options',
+                        desc: 'Sitenizin başka sitelerde iframe içinde açılarak clickjacking yapılmasını engeller.',
+                        fixTitle: 'Nginx Örneği',
+                        fixCode: 'add_header X-Frame-Options "DENY" always;'
+                    },
+                    {
+                        id: 'xcontent',
+                        title: 'X-Content-Type-Options',
+                        desc: 'Tarayıcının dosya türlerini tahmin etmesini (MIME sniffing) devre dışı bırakır.',
+                        fixTitle: 'Nginx Örneği',
+                        fixCode: 'add_header X-Content-Type-Options "nosniff" always;'
+                    },
+                    {
+                        id: 'referrer',
+                        title: 'Referrer-Policy',
+                        desc: 'Başka sitelere geçerken adres çubuğundaki hassas bilgilerin sızmasını önler.',
+                        fixTitle: 'Nginx Örneği',
+                        fixCode: 'add_header Referrer-Policy "strict-origin-when-cross-origin" always;'
+                    }
+                ]
+            },
+            {
+                id: 'cookies',
+                title: 'Çerez (Cookie) Güvenliği',
+                icon: 'cookie',
+                description: 'Oturum ve kimlik doğrulama çerezlerinin çalınmasını veya kötüye kullanılmasını engelleyin.',
+                items: [
+                    {
+                        id: 'httponly',
+                        title: 'HttpOnly Bayrağı',
+                        desc: 'Çerezlere JavaScript (document.cookie) üzerinden erişilmesini engeller.',
+                        fixTitle: 'Set-Cookie Örneği',
+                        fixCode: 'Set-Cookie: session_id=...; HttpOnly; Secure; SameSite=Lax'
+                    },
+                    {
+                        id: 'secure',
+                        title: 'Secure Bayrağı',
+                        desc: 'Çerezlerin yalnızca şifreli HTTPS bağlantıları üzerinden iletilmesini sağlar.',
+                        fixTitle: 'Nginx / Uygulama Notu',
+                        fixCode: 'Tüm oturum çerezlerinde "Secure" özniteliğini aktif edin ve HTTP üzerinden çerez göndermeyin.'
+                    },
+                    {
+                        id: 'samesite',
+                        title: 'SameSite Özniteliği',
+                        desc: 'CSRF (Siteler Arası İstek Sahteciliği) saldırılarına karşı koruma sağlar.',
+                        fixTitle: 'Önerilen Ayar',
+                        fixCode: 'Set-Cookie: session_id=...; SameSite=Lax; (veya hassas işlemler için SameSite=Strict)'
+                    }
+                ]
+            },
+            {
+                id: 'tls',
+                title: 'SSL/TLS ve Sertifika',
+                icon: 'lock',
+                description: 'Veri aktarımını modern şifreleme standartlarıyla güvence altına alın.',
+                items: [
+                    {
+                        id: 'tls1213',
+                        title: 'Güncel TLS 1.2 / 1.3 Kullanımı',
+                        desc: 'Eski ve güvensiz SSLv3, TLS 1.0 ve TLS 1.1 protokollerini devre dışı bırakın.',
+                        fixTitle: 'Nginx Örneği',
+                        fixCode: 'ssl_protocols TLSv1.2 TLSv1.3;\nssl_prefer_server_ciphers on;'
+                    },
+                    {
+                        id: 'https_redirect',
+                        title: 'Otomatik HTTPS Yönlendirme',
+                        desc: 'HTTP (80) portuna gelen tüm istekleri kalıcı olarak HTTPS (443) adresine yönlendirin.',
+                        fixTitle: 'Nginx Örneği',
+                        fixCode: 'server {\n    listen 80;\n    server_name ornek-siteniz.com;\n    return 301 https://$host$request_uri;\n}'
+                    }
+                ]
+            },
+            {
+                id: 'app',
+                title: 'Uygulama Temelleri',
+                icon: 'cpu',
+                description: 'Sunucu ve uygulama katmanında temel hijyen kurallarını uygulayın.',
+                items: [
+                    {
+                        id: 'deps',
+                        title: 'Güncel Kütüphaneler ve Çatılar',
+                        desc: 'Bilinen güvenlik açıklarını kapatmak için paketleri düzenli olarak güncelleyin.',
+                        fixTitle: 'Bakım Komutları',
+                        fixCode: 'npm audit fix   # Node.js projeleri için\npip list --outdated   # Python projeleri için'
+                    },
+                    {
+                        id: 'errors',
+                        title: 'Hata Mesajlarında Bilgi Sızdırmama',
+                        desc: 'Canlı ortamda yığın izi (stack trace), veritabanı şeması veya sürüm bilgisi göstermeyin.',
+                        fixTitle: 'Nginx Sürüm Gizleme',
+                        fixCode: 'server_tokens off;'
+                    },
+                    {
+                        id: 'ratelimit',
+                        title: 'Rate Limiting (İstek Sınırlandırma)',
+                        desc: 'Kaba kuvvet (brute-force) ve aşırı yükleme denemelerine karşı istekleri sınırlayın.',
+                        fixTitle: 'Nginx Örneği',
+                        fixCode: 'limit_req_zone $binary_remote_addr zone=genel:10m rate=10r/s;\nlimit_req zone=genel burst=20 nodelay;'
+                    }
+                ]
+            }
+        ];
+
+        // Uygulama Durumu
+        let urlAnalysisScore = 0; // Maks 40
+        let hasAnalyzedUrl = false;
+        const checkedItems = new Set();
+        const totalChecklistItems = checklistData.reduce((sum, cat) => sum + cat.items.length, 0);
+
+        // --- Başlangıç ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderChecklist();
+            updateScoreUI();
+            lucide.createIcons();
+        });
+
+        // --- Form Dinleyici ---
+        document.getElementById('analyzeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            analyzeUrl();
+        });
+
+        function fillAndAnalyze(sampleUrl) {
+            document.getElementById('urlInput').value = sampleUrl;
+            analyzeUrl();
+        }
+
+        // --- URL Analiz Motoru (Tamamen İstemci Taraflı) ---
+        function analyzeUrl() {
+            const rawInput = document.getElementById('urlInput').value.trim();
+            const errorBox = document.getElementById('urlError');
+            const errorText = document.getElementById('urlErrorText');
+            const resultsContainer = document.getElementById('urlResultsContainer');
+
+            errorBox.classList.add('hidden');
+
+            if (!rawInput) {
+                errorText.textContent = 'Lütfen analiz etmek için bir web sitesi adresi girin.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Protokol yoksa kullanıcı dostu analiz için http:// ekleme yerine uyar veya varsayılanla ayrıştır
+            let normalizedInput = rawInput;
+            if (!/^https?:\/\//i.test(normalizedInput)) {
+                normalizedInput = 'https://' + normalizedInput;
+            }
+
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(normalizedInput);
+            } catch (err) {
+                errorText.textContent = 'Geçersiz URL formatı. Örnek: https://ornek-siteniz.com';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            const checks = [];
+
+            // 1. Protokol Kontrolü (HTTPS vs HTTP)
+            const isHttps = parsedUrl.protocol === 'https:';
+            checks.push({
+                title: 'Protokol Güvenliği',
+                status: isHttps ? 'pass' : 'critical',
+                badge: isHttps ? 'Geçti' : 'Kritik',
+                desc: isHttps 
+                    ? 'Site şifreli HTTPS protokolü kullanıyor. Veri iletimi şifrelenmiş bağlantı üzerinden yapılır.'
+                    : 'Şifrelenmemiş HTTP protokolü tespit edildi. Bilgiler ağ üzerinde düz metin olarak iletilebilir.'
+            });
+
+            // 2. IP Adresi ile Doğrudan Erişim Kontrolü
+            const hostname = parsedUrl.hostname;
+            const ipv4Regex = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+            const ipv6Regex = /^\[.*\]$/;
+            const isIpAccess = ipv4Regex.test(hostname) || ipv6Regex.test(hostname);
+            checks.push({
+                title: 'IP Adresi ile Erişim',
+                status: isIpAccess ? 'warning' : 'pass',
+                badge: isIpAccess ? 'Uyarı' : 'Geçti',
+                desc: isIpAccess
+                    ? 'Alan adı yerine doğrudan IP adresi kullanılıyor. Üretim ortamlarında SSL/TLS sertifikalı alan adı önerilir.'
+                    : 'Doğrudan IP adresi yerine standart bir alan adı (domain) kullanılıyor.'
+            });
+
+            // 3. Standart Dışı Port Kontrolü
+            const port = parsedUrl.port;
+            const isStandardPort = port === '' || (isHttps && port === '443') || (!isHttps && port === '80');
+            checks.push({
+                title: 'Port Kontrolü',
+                status: isStandardPort ? 'pass' : 'warning',
+                badge: isStandardPort ? 'Geçti' : 'Uyarı',
+                desc: isStandardPort
+                    ? 'Standart web portu (80/443) kullanılıyor.'
+                    : `Standart dışı port (:${port}) tespit edildi. Yönetim veya geliştirme servisleri dışarıya açık olabilir.`
+            });
+
+            // 4. URL İçinde Hassas Parametre Varlığı
+            const sensitiveKeywords = ['password', 'pass', 'pwd', 'sifre', 'token', 'access_token', 'apikey', 'api_key', 'key', 'secret', 'auth', 'session', 'jwt'];
+            const foundSensitive = [];
+            for (const [paramName] of parsedUrl.searchParams.entries()) {
+                const lower = paramName.toLowerCase();
+                if (sensitiveKeywords.some(kw => lower.includes(kw))) {
+                    foundSensitive.push(paramName);
+                }
+            }
+            checks.push({
+                title: 'Hassas Parametre Kontrolü',
+                status: foundSensitive.length > 0 ? 'critical' : 'pass',
+                badge: foundSensitive.length > 0 ? 'Kritik' : 'Geçti',
+                desc: foundSensitive.length > 0
+                    ? `URL içinde hassas parametre(ler) bulundu: ${foundSensitive.join(', ')}. Bu bilgiler tarayıcı geçmişinde ve sunucu kayıtlarında saklanır.`
+                    : 'Sorgu parametrelerinde (query string) hassas anahtar kelime tespit edilmedi.'
+            });
+
+            // 5. Alt Alan Adı Derinliği ve Punycode (xn--) Kontrolü
+            const parts = isIpAccess ? [] : hostname.split('.').filter(Boolean);
+            const hasPunycode = hostname.toLowerCase().includes('xn--');
+            const deepSubdomain = parts.length >= 4;
+            let subStatus = 'pass';
+            let subBadge = 'Geçti';
+            let subDesc = 'Alan adı yapısı sade ve şüpheli karışık alfabe (punycode) içermiyor.';
+
+            if (hasPunycode) {
+                subStatus = 'critical';
+                subBadge = 'Kritik';
+                subDesc = 'Punycode (xn--) karakter dizisi tespit edildi. Benzer görünümlü harflerle oltalama (homograph) riski olabilir.';
+            } else if (deepSubdomain) {
+                subStatus = 'warning';
+                subBadge = 'Uyarı';
+                subDesc = `Çok katmanlı alt alan adı (${parts.length} seviye) tespit edildi. Yapının gerçekten kurumunuza ait olduğundan emin olun.`;
+            }
+            checks.push({
+                title: 'Alt Alan Adı & Punycode',
+                status: subStatus,
+                badge: subBadge,
+                desc: subDesc
+            });
+
+            // 6. Uzunluk ve Yönlendirme (Redirect) Parametresi Kontrolü
+            const redirectKeywords = ['redirect', 'redirect_uri', 'return', 'returnurl', 'next', 'url', 'goto', 'dest', 'target', 'continue'];
+            const foundRedirects = [];
+            for (const [paramName] of parsedUrl.searchParams.entries()) {
+                const lower = paramName.toLowerCase();
+                if (redirectKeywords.some(kw => lower === kw || lower.includes('redirect'))) {
+                    foundRedirects.push(paramName);
+                }
+            }
+            const isTooLong = normalizedInput.length > 180;
+            let lenStatus = 'pass';
+            let lenBadge = 'Geçti';
+            let lenDesc = `URL uzunluğu makul (${normalizedInput.length} karakter) ve şüpheli yönlendirme parametresi yok.`;
+
+            if (foundRedirects.length > 0) {
+                lenStatus = 'warning';
+                lenBadge = 'Uyarı';
+                lenDesc = `Yönlendirme parametresi (${foundRedirects.join(', ')}) tespit edildi. Açık yönlendirme (Open Redirect) riskine karşı doğrulayın.`;
+            } else if (isTooLong) {
+                lenStatus = 'warning';
+                lenBadge = 'Uyarı';
+                lenDesc = `URL oldukça uzun (${normalizedInput.length} karakter). Uzun URL'ler bazen bilgi sızdırabilir veya kötü amaçlı gizleme içerebilir.`;
+            }
+            checks.push({
+                title: 'Uzunluk & Yönlendirme',
+                status: lenStatus,
+                badge: lenBadge,
+                desc: lenDesc
+            });
+
+            // Puan Hesaplama (Maks 40 Puan)
+            const totalChecks = checks.length;
+            let earnedRatio = 0;
+            checks.forEach(c => {
+                if (c.status === 'pass') earnedRatio += 1;
+                else if (c.status === 'warning') earnedRatio += 0.5;
+            });
+            urlAnalysisScore = Math.round((earnedRatio / totalChecks) * 40);
+            hasAnalyzedUrl = true;
+
+            // Sonuçları Ekrana Yazdır
+            document.getElementById('analyzedUrlDisplay').textContent = parsedUrl.href;
+            const grid = document.getElementById('urlChecksGrid');
+            grid.innerHTML = checks.map(check => {
+                const styleMap = {
+                    pass: {
+                        border: 'border-emerald-200/80',
+                        bg: 'bg-emerald-50/50',
+                        badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                        icon: 'check-circle-2',
+                        iconColor: 'text-emerald-600'
+                    },
+                    warning: {
+                        border: 'border-amber-200/80',
+                        bg: 'bg-amber-50/50',
+                        badge: 'bg-amber-100 text-amber-800 border-amber-200',
+                        icon: 'alert-triangle',
+                        iconColor: 'text-amber-600'
+                    },
+                    critical: {
+                        border: 'border-red-200/80',
+                        bg: 'bg-red-50/50',
+                        badge: 'bg-red-100 text-red-800 border-red-200',
+                        icon: 'shield-alert',
+                        iconColor: 'text-red-600'
+                    }
+                }[check.status];
+
+                return `
+                    <div class="rounded-2xl p-4 border ${styleMap.border} ${styleMap.bg} flex flex-col gap-2 transition hover:shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 font-semibold text-sm text-navy-900">
+                                <i data-lucide="${styleMap.icon}" class="w-4 h-4 ${styleMap.iconColor} flex-shrink-0"></i>
+                                <span>${check.title}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${styleMap.badge} flex-shrink-0">
+                                ${check.badge}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed pl-6">
+                            ${check.desc}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+
+            resultsContainer.classList.remove('hidden');
+            lucide.createIcons();
+            updateScoreUI();
+        }
+
+        // --- Kontrol Listesi Oluşturma ---
+        function renderChecklist() {
+            const container = document.getElementById('checklistCategories');
+            container.innerHTML = checklistData.map(category => `
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5 pb-1 border-b border-slate-200/70">
+                        <div class="p-1.5 rounded-lg bg-navy-50 text-navy-700 border border-slate-200/80">
+                            <i data-lucide="${category.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-navy-900">${category.title}</h3>
+                            <p class="text-xs text-slate-500">${category.description}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${category.items.map(item => `
+                            <div class="rounded-2xl bg-white/65 border border-slate-200/80 overflow-hidden transition hover:bg-white/85">
+                                <div class="p-3.5 sm:p-4 flex items-start sm:items-center gap-3.5">
+                                    <input 
+                                        type="checkbox" 
+                                        id="chk-${item.id}" 
+                                        class="ios-checkbox mt-0.5 sm:mt-0"
+                                        onchange="toggleChecklistItem('${item.id}')"
+                                    >
+                                    <div class="flex-1 min-w-0">
+                                        <label for="chk-${item.id}" class="block text-sm font-semibold text-navy-900 cursor-pointer">
+                                            ${item.title}
+                                        </label>
+                                        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                                            ${item.desc}
+                                        </p>
+                                    </div>
+                                    <button 
+                                        type="button" 
+                                        onclick="toggleFixPanel('${item.id}')"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50/90 hover:bg-blue-100 border border-blue-200/80 transition flex-shrink-0 cursor-pointer"
+                                    >
+                                        <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+                                        <span class="hidden sm:inline">Nasıl Düzeltilir?</span>
+                                    </button>
+                                </div>
+
+                                <!-- Açılır Çözüm Kutusu -->
+                                <div id="fix-${item.id}" class="hidden border-t border-slate-200/70 bg-slate-900/[0.03] px-4 py-3">
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            ${item.fixTitle}
+                                        </span>
+                                        <button 
+                                            type="button" 
+                                            onclick="copyFixCode('${item.id}')"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 transition cursor-pointer"
+                                        >
+                                            <i data-lucide="copy" class="w-3 h-3"></i>
+                                            Kopyala
+                                        </button>
+                                    </div>
+                                    <pre id="code-${item.id}" class="text-xs font-mono bg-navy-900 text-slate-100 p-3 rounded-xl overflow-x-auto leading-relaxed">${escapeHtml(item.fixCode)}</pre>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleChecklistItem(id) {
+            const checkbox = document.getElementById(`chk-${id}`);
+            if (checkbox.checked) {
+                checkedItems.add(id);
+            } else {
+                checkedItems.delete(id);
+            }
+            updateScoreUI();
+        }
+
+        function toggleAllChecklist(state) {
+            checklistData.forEach(cat => {
+                cat.items.forEach(item => {
+                    const checkbox = document.getElementById(`chk-${item.id}`);
+                    if (checkbox) {
+                        checkbox.checked = state;
+                        if (state) checkedItems.add(item.id);
+                        else checkedItems.delete(item.id);
+                    }
+                });
+            });
+            updateScoreUI();
+        }
+
+        function toggleFixPanel(id) {
+            const panel = document.getElementById(`fix-${id}`);
+            panel.classList.toggle('hidden');
+        }
+
+        function copyFixCode(id) {
+            const codeEl = document.getElementById(`code-${id}`);
+            const text = codeEl.textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Yapılandırma örneği panoya kopyalandı.');
+            } catch (e) {
+                showToast('Kopyalama başarısız oldu.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        // --- Skor Güncelleme ---
+        function updateScoreUI() {
+            const checklistScore = Math.round((checkedItems.size / totalChecklistItems) * 60);
+            const totalScore = urlAnalysisScore + checklistScore;
+
+            // Sayısal göstergeler
+            document.getElementById('totalScoreValue').textContent = totalScore;
+            document.getElementById('urlScoreLabel').textContent = `${urlAnalysisScore} / 40`;
+            document.getElementById('checklistScoreLabel').textContent = `${checklistScore} / 60`;
+
+            // Çubuk genişlikleri
+            document.getElementById('urlScoreBar').style.width = `${(urlAnalysisScore / 40) * 100}%`;
+            document.getElementById('checklistScoreBar').style.width = `${(checklistScore / 60) * 100}%`;
+
+            // Dairesel ilerleme çubuğu
+            const ring = document.getElementById('scoreRing');
+            const circumference = 2 * Math.PI * 50; // ~314.159
+            const offset = circumference - (totalScore / 100) * circumference;
+            ring.style.strokeDashoffset = offset;
+
+            const badge = document.getElementById('scoreBadge');
+            const statusText = document.getElementById('scoreStatusText');
+
+            if (!hasAnalyzedUrl && checkedItems.size === 0) {
+                ring.style.stroke = '#94a3b8';
+                badge.className = 'inline-flex items-center self-start sm:self-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+                badge.textContent = 'Değerlendirme Bekleniyor';
+                statusText.textContent = 'Skorunuzu görmek için bir URL analiz edin veya aşağıdaki öz-denetim maddelerini işaretleyin.';
+            } else if (totalScore >= 80) {
+                ring.style.stroke = '#10b981';
+                badge.className = 'inline-flex items-center self-start sm:self-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                badge.textContent = 'Güçlü Güvenlik Duruşu';
+                statusText.textContent = 'Harika! URL yapınız temiz ve temel savunma kontrollerinizin çoğu tamamlanmış.';
+            } else if (totalScore >= 50) {
+                ring.style.stroke = '#f59e0b';
+                badge.className = 'inline-flex items-center self-start sm:self-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+                badge.textContent = 'Geliştirilebilir';
+                statusText.textContent = 'İyi bir başlangıç. Eksik kalan uyarı ve HTTP başlığı ayarlarını tamamlamanız önerilir.';
+            } else {
+                ring.style.stroke = '#ef4444';
+                badge.className = 'inline-flex items-center self-start sm:self-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200';
+                badge.textContent = 'Dikkat Gerektiriyor';
+                statusText.textContent = 'Önemli güvenlik eksikleri veya riskli URL göstergeleri bulunuyor. Çözüm önerilerini inceleyin.';
+            }
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
