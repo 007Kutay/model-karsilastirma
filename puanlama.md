@@ -72,4 +72,4 @@ DeepSeek'in ortalaması görsel konusunu, Bing'inki diğer üç konuyu içermez.
 
 ## Hangi prompt yöntemi hangi modelde işe yaradı?
 
-Genel olarak çok bir fark görmedim. Sadece bazı modeller biraz daha kuş bakışı görseller ve yazı gibi ekranı dolduracak, karışıklığa yol açacak şeyler eklemiş.
+Resimlerde genel olarak çok bir fark görmedim. Sadece bazı modeller biraz daha kuş bakışı görseller ve yazı gibi ekranı dolduracak, karışıklığa yol açacak şeyler eklemiş.

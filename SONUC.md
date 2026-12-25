@@ -18,7 +18,7 @@ Bunlardan en mantıklısı ChatGPT, ben bunu seçerdim. Korunaklı olan ve olmay
 
 ## Kısa ve uzun prompt
 
-Genel olarak çok bir fark görmedim. Sadece bazı modeller biraz daha kuş bakışı görseller ve yazı gibi ekranı dolduracak, karışıklığa yol açacak şeyler eklemiş.
+Resimlerde genel olarak çok bir fark görmedim. Sadece bazı modeller biraz daha kuş bakışı görseller ve yazı gibi ekranı dolduracak, karışıklığa yol açacak şeyler eklemiş.
 
 ## Maliyet
 
